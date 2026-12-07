@@ -38,8 +38,8 @@ function safeRedirect(candidate: string): string {
     const isLocal =
       url.hostname === "localhost" ||
       url.hostname === "127.0.0.1" ||
-      url.hostname.endsWith(".lovableproject.com") ||
-      url.hostname.endsWith(".lovable.app");
+      url.hostname === "id-preview--bc41c2aa-4afc-4550-88d8-5e7a50b88b51.lovable.app" ||
+      url.hostname === "bc41c2aa-4afc-4550-88d8-5e7a50b88b51.lovableproject.com";
     if (allowed.has(url.origin) || isLocal) {
       return `${url.origin}${url.pathname}`;
     }
@@ -68,36 +68,7 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
     const redirectTo = safeRedirect(data.redirectTo);
     const url = process.env["SUPABASE_URL"];
     const anonKey = process.env["SUPABASE_PUBLISHABLE_KEY"];
-    const serviceRoleKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-
-    if (!url || !anonKey) {
-      return { outcome: "unknown" };
-    }
-
-    // Look up the account by email (admin API supports a filter query).
-    let confirmed: boolean | null = null;
-    if (serviceRoleKey) {
-      try {
-        const res = await fetch(
-          `${url}/auth/v1/admin/users?page=1&per_page=50&filter=${encodeURIComponent(email)}`,
-          {
-            headers: {
-              apikey: serviceRoleKey,
-              Authorization: `Bearer ${serviceRoleKey}`,
-            },
-          },
-        );
-        if (res.ok) {
-          const body = (await res.json()) as { users?: Array<Record<string, any>> };
-          const match = (body.users ?? []).find(
-            (u) => String(u["email"] ?? "").toLowerCase() === email,
-          );
-          if (match) confirmed = Boolean(match["email_confirmed_at"] ?? match["confirmed_at"]);
-        }
-      } catch {
-        confirmed = null;
-      }
-    }
+    if (!url || !anonKey) return { outcome: "unknown" };
 
     const post = async (path: string, redirect: string, body: unknown) =>
       fetch(`${url}/auth/v1/${path}?redirect_to=${encodeURIComponent(redirect)}`, {
@@ -110,15 +81,12 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
         body: JSON.stringify(body),
       });
 
-    if (confirmed === false) {
-      // Unconfirmed account: Supabase ignores recovery requests for these,
-      // so confirm the address first.
-      const authUrl = redirectTo.replace(/\/reset-password.*$/, "/auth");
-      await post("resend", authUrl, { type: "signup", email });
-      return { outcome: "unknown" };
-    }
-
+    // No account lookup: send both. The auth service ignores a recovery
+    // request for an unconfirmed address and a confirmation resend for a
+    // confirmed one, so exactly one useful email goes out.
     await post("recover", redirectTo, { email, gotrue_meta_security: {} });
+    const authUrl = redirectTo.replace(/\/reset-password.*$/, "/auth");
+    await post("resend", authUrl, { type: "signup", email });
 
     // Always return the same generic outcome so account status is never revealed.
     return { outcome: "unknown" };

@@ -10,8 +10,8 @@ export function safeOrigin(input: unknown): string {
         (h === "campus-verify.live" ||
           h === "www.campus-verify.live" ||
           h === "campus-verify.lovable.app" ||
-          h.endsWith(".lovable.app") ||
-          h.endsWith(".lovableproject.com"))) ||
+          h === "id-preview--bc41c2aa-4afc-4550-88d8-5e7a50b88b51.lovable.app" ||
+          h === "bc41c2aa-4afc-4550-88d8-5e7a50b88b51.lovableproject.com")) ||
       (u.protocol === "http:" && (h === "localhost" || h === "127.0.0.1"));
     return ok ? u.origin : FALLBACK;
   } catch {

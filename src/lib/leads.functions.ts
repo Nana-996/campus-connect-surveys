@@ -55,24 +55,6 @@ export const submitLead = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const email = data.email.trim().toLowerCase();
-
-    // Prevent automated spam loops: duplicate submissions within 10 minutes are accepted silently
-    try {
-      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-      const { data: recent } = await supabaseAdmin
-        .from("leads" as any)
-        .select("id")
-        .eq("email", email)
-        .gte("created_at", tenMinutesAgo)
-        .limit(1);
-
-      if (recent && recent.length > 0) {
-        return { ok: true };
-      }
-    } catch (e) {
-      console.warn("[leads:dedupe-check]", e);
-    }
 
     const { error } = await supabaseAdmin.from("leads" as any).insert(data as any);
     if (error) {

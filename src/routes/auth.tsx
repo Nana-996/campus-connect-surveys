@@ -20,7 +20,7 @@ const searchSchema = z.object({
 });
 
 // Only same-origin relative paths may be used as a post-login destination.
-const safeNext = (next?: string) => (next && /^\/(?!\/)/.test(next) ? next : null);
+const safeNext = (next?: string) => (next && /^\/(?![\/\\])/.test(next) && !next.includes("\\") ? next : null);
 
 export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
