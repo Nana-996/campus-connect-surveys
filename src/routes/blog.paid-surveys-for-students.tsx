@@ -119,7 +119,7 @@ function GuidePage() {
 
         <h2>Ready to earn your first credits?</h2>
         <p>
-          <Link to="/signup" className="font-semibold text-primary underline">Create your free account</Link> — or read the <Link to="/guide" className="font-semibold text-primary underline">full onboarding guide</Link> and <Link to="/blog/academic-research-surveys" className="font-semibold text-primary underline">how to run an academic research survey</Link>.
+          <Link to="/signup" className="font-semibold text-primary underline">Create your free account</Link> — or read the <Link to="/guide" className="font-semibold text-primary underline">full onboarding guide</Link> and <Link to="/blog/academic-research-surveys" className="font-semibold text-primary underline">how to run an academic research survey</Link>, or copy questions from our <Link to="/blog/student-survey-questions-guide" className="font-semibold text-primary underline">student survey questions guide</Link>.
         </p>
       </section>
     </main>

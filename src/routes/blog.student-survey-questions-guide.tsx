@@ -29,7 +29,7 @@ export const Route = createFileRoute("/blog/student-survey-questions-guide")({
           publisher: { "@type": "Organization", name: "CampusVerify" },
           mainEntityOfPage: URL,
           datePublished: "2026-06-03",
-          dateModified: "2026-06-03",
+          dateModified: "2026-12-07",
         }),
       },
       {
@@ -252,7 +252,7 @@ function GuidePage() {
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-sm">{q.text}</p>
                   <span className="shrink-0 rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {q.type === "rating" ? "Rating 1–5" : q.type === "choice" ? "Single choice" : "Open text"}
+                    {q.type === "rating" ? "Rating 1–5" : q.type === "choice" ? "Choice" : "Open text"}
                   </span>
                 </div>
                 {q.options && (
@@ -265,6 +265,33 @@ function GuidePage() {
           </ol>
         </section>
       ))}
+
+      <section className="mt-12 space-y-4 text-sm leading-relaxed">
+        <h2 className="font-serif text-3xl">How to write good student survey questions</h2>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><strong>Ask one thing per question.</strong> &ldquo;How satisfied are you with teaching and facilities?&rdquo; mixes two topics; split it into two questions.</li>
+          <li><strong>Use neutral wording.</strong> &ldquo;How would you rate campus food?&rdquo; is fairer than &ldquo;How much do you enjoy our great campus food?&rdquo;</li>
+          <li><strong>Make options cover every case.</strong> Add &ldquo;Other&rdquo;, &ldquo;Never&rdquo; or &ldquo;Prefer not to say&rdquo; so nobody is forced into a wrong answer.</li>
+          <li><strong>Use a fixed time frame.</strong> &ldquo;In the last 7 days&rdquo; gives more reliable answers than &ldquo;usually&rdquo;.</li>
+          <li><strong>Pick the right question type.</strong> Rating scales for opinions, choice questions for behaviour, multiple-select when more than one answer can apply, and open text only where you need explanations.</li>
+          <li><strong>Put sensitive questions last.</strong> Start with easy questions, and make questions about money or mental health optional.</li>
+        </ul>
+      </section>
+
+      <section className="mt-12 space-y-4 text-sm leading-relaxed">
+        <h2 className="font-serif text-3xl">A ready-to-use 8-question student survey</h2>
+        <p>Combine questions from the topics above into one short survey. Example on study habits and wellbeing:</p>
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>What year of study are you in? (choice)</li>
+          <li>On average, how many hours per week do you study outside of class? (choice)</li>
+          <li>Where do you do most of your studying? (choice)</li>
+          <li>How prepared do you feel for your exams this semester? (rating 1–5)</li>
+          <li>How many hours of sleep did you get last night? (choice)</li>
+          <li>How would you rate your stress levels this week? (rating 1–5)</li>
+          <li>Which study methods do you use? Select all that apply. (multiple select)</li>
+          <li>What&apos;s the biggest obstacle to your studying right now? (open text)</li>
+        </ol>
+      </section>
 
       <section className="mt-14 space-y-4 text-sm leading-relaxed">
         <h2 className="font-serif text-3xl">How to get more responses</h2>
@@ -337,6 +364,12 @@ function GuidePage() {
             or class project. Always check your university&apos;s ethics
             guidelines before publishing surveys that touch on sensitive
             topics like mental health.
+          </p>
+          <p className="mt-2 text-muted-foreground">
+            Planning a formal study? See our guides to{" "}
+            <Link to="/blog/academic-research-surveys" className="font-semibold text-primary underline">academic research surveys</Link>{" "}
+            and{" "}
+            <Link to="/blog/student-perception-surveys" className="font-semibold text-primary underline">student perception surveys</Link>.
           </p>
         </div>
       </section>

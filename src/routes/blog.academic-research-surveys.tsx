@@ -130,7 +130,7 @@ function GuidePage() {
 
         <h2>Ready to run yours?</h2>
         <p>
-          <Link to="/create" className="font-semibold text-primary underline">Create your research survey on CampusVerify</Link> — verified student and public respondents, audience targeting by department and year, and a credit system that motivates people to actually finish. New to the platform? <Link to="/guide" className="font-semibold text-primary underline">Read the onboarding guide</Link> or see <Link to="/pricing" className="font-semibold text-primary underline">how credits work</Link>.
+          <Link to="/create" className="font-semibold text-primary underline">Create your research survey on CampusVerify</Link> — verified student and public respondents, audience targeting by department and year, and a credit system that motivates people to actually finish. New to the platform? <Link to="/guide" className="font-semibold text-primary underline">Read the onboarding guide</Link> or see <Link to="/pricing" className="font-semibold text-primary underline">how credits work</Link>. Need ready-made wording? Browse <Link to="/blog/student-survey-questions-guide" className="font-semibold text-primary underline">80+ example survey questions for students</Link>.
         </p>
       </section>
     </main>

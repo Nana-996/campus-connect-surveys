@@ -137,7 +137,7 @@ function GuidePage() {
 
         <h2>Ready to run one?</h2>
         <p>
-          <Link to="/create" className="font-semibold text-primary underline">Create a perception survey on CampusVerify</Link> — verified student respondents, campus-scoped by default, and credits so students actually finish it.
+          <Link to="/create" className="font-semibold text-primary underline">Create a perception survey on CampusVerify</Link> — verified student respondents, campus-scoped by default, and credits so students actually finish it. Need ready-made wording? Browse <Link to="/blog/student-survey-questions-guide" className="font-semibold text-primary underline">80+ example survey questions for students</Link>.
         </p>
       </section>
     </main>
