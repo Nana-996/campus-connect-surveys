@@ -369,7 +369,9 @@ function GuidePage() {
             Planning a formal study? See our guides to{" "}
             <Link to="/blog/academic-research-surveys" className="font-semibold text-primary underline">academic research surveys</Link>{" "}
             and{" "}
-            <Link to="/blog/student-perception-surveys" className="font-semibold text-primary underline">student perception surveys</Link>.
+            <Link to="/blog/student-perception-surveys" className="font-semibold text-primary underline">student perception surveys</Link>, compare options in{" "}
+            <Link to="/blog/choosing-an-online-survey-tool" className="font-semibold text-primary underline">choosing an online survey tool</Link>, or learn how{" "}
+            <Link to="/blog/paid-surveys-for-students" className="font-semibold text-primary underline">respondents earn credits for answering</Link>.
           </p>
         </div>
       </section>
