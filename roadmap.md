@@ -1,5 +1,11 @@
 # Roadmap
 
+## Selected security fixes — 2026-12-08
+- [x] Restrict faculty access by verified domain and role lookups by caller.
+- [x] Protect manager and owner CSV downloads from formulas.
+- [x] Enforce paid Boost activation and promo creator attribution.
+- [x] Review custom donations, test selected fixes, and update finding statuses.
+
 ## Multiple-selection survey questions — 2026-10-18
 - [ ] Add multiple-selection creation and respondent controls, preserving single-choice questions.
 - [ ] Support selection arrays in validation, results, reports, exports, and workspace.

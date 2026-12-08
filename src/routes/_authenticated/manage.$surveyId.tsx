@@ -7,10 +7,18 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, CheckCircle2, Circle, Download, Layers, MessageSquare } from "lucide-react";
 import { getSurveyTracking, getSurveyResponsesForManager, getSurveyQuestionsForManager, getSurveyTrackingScope } from "@/lib/manager.functions";
 import { FilterBar } from "@/components/FilterBar";
-import { neutralizeFormula } from "@/lib/csv-safe";
+import { toCsv } from "@/lib/csv-safe";
 import { answerText, type SurveyAnswers } from "@/lib/survey-answers";
 
 export const Route = createFileRoute("/_authenticated/manage/$surveyId")({
+  head: () => ({ meta: [
+    { title: "Survey Tracking | CampusVerify" },
+    { name: "description", content: "Review authorized survey participation and research responses on CampusVerify." },
+    { property: "og:title", content: "Survey Tracking | CampusVerify" },
+    { property: "og:description", content: "Review authorized survey participation and research responses on CampusVerify." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ManageSurveyPage,
   errorComponent: ({ error }) => {
     console.error("[manage-survey]", error);
@@ -140,18 +148,8 @@ function ManageSurveyPage() {
 
   const downloadCsv = (subset: Row[], label: string) => {
     const header = ["full_name", "index_number", "department", "year", "responded_at"];
-    const lines = [header.join(",")].concat(
-      subset.map((r) =>
-        header
-          .map((k) => {
-            const v = (r as any)[k] ?? "";
-            const s = neutralizeFormula(v).replace(/"/g, '""');
-            return /[",\n]/.test(s) ? `"${s}"` : s;
-          })
-          .join(","),
-      ),
-    );
-    const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    const csv = toCsv([header, ...subset.map((r) => header.map((k) => (r as any)[k] ?? ""))]);
+    const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -232,7 +230,7 @@ function ManageSurveyPage() {
                   variant="outline"
                   onClick={() => {
                     const header = ["respondent", "type", "index_number", "department", "year", "submitted_at", ...questions.map((q) => q.text)];
-                    const lines = [header.join(",")].concat(
+                    const csv = toCsv([header, ...
                       responses.map((r) =>
                         [
                           r.respondent_label,
@@ -242,15 +240,10 @@ function ManageSurveyPage() {
                           r.year ?? "",
                           r.created_at,
                           ...questions.map((q) => answerText(r.answers?.[q.id])),
-                        ]
-                          .map((v) => {
-                            const s = neutralizeFormula(v).replace(/"/g, '""');
-                            return /[",\n]/.test(s) ? `"${s}"` : s;
-                          })
-                          .join(","),
+                        ],
                       ),
-                    );
-                    const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+                    ]);
+                    const blob = new Blob([csv], { type: "text/csv" });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement("a");
                     a.href = url;

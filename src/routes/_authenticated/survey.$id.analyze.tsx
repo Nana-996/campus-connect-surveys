@@ -23,7 +23,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { analyzeSentiment, classifyResponse } from "@/lib/text-analysis";
 import { SurveyExportDialog } from "@/components/SurveyExportDialog";
-import { neutralizeFormula } from "@/lib/csv-safe";
+import { neutralizeFormula, toCsv } from "@/lib/csv-safe";
 
 type ChartType = "hbar" | "bar" | "pie" | "donut" | "line" | "area";
 const ALL_CHART_TYPES: ChartType[] = ["hbar", "bar", "pie", "donut", "line", "area"];
@@ -336,15 +336,15 @@ function AnalyzePage() {
   // --- Exports ---
   const exportCSV = () => {
     const header = ["submitted_at", "department", "year", "country", "age_range",
-      ...survey.questions.map((q) => `Q: ${q.text.replace(/"/g, '""')}`)];
+      ...survey.questions.map((q) => `Q: ${q.text}`)];
     const rows = filtered.map((r) => {
       const p = profileMap[r.respondent_id];
       return [
         r.created_at, p?.department ?? "", p?.year ?? "", p?.country ?? "", p?.age_range ?? "",
-        ...survey.questions.map((q) => neutralizeFormula(answerText(r.answers?.[q.id])).replace(/"/g, '""')),
+        ...survey.questions.map((q) => answerText(r.answers?.[q.id])),
       ];
     });
-    const csv = [header, ...rows].map((r) => r.map((c) => `"${c}"`).join(",")).join("\n");
+    const csv = toCsv([header, ...rows]);
     const blob = new Blob([csv], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);

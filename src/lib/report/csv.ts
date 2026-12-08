@@ -13,19 +13,8 @@ import {
   type SurveyStats,
 } from "./stats";
 import { visibilitySentence } from "./pdf";
-import { neutralizeFormula } from "@/lib/csv-safe";
-
-const BOM = "\uFEFF";
-
-function cell(value: unknown): string {
-  const s = neutralizeFormula(value);
-  if (s === "") return "";
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-export function toCsv(rows: Array<Array<unknown>>): string {
-  return BOM + rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
-}
+import { toCsv } from "@/lib/csv-safe";
+export { toCsv } from "@/lib/csv-safe";
 
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);

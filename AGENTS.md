@@ -14,6 +14,10 @@
 - Official contact and sending addresses are independent of the authenticated owner identity; contact updates must never change access control.
 - Survey-owner results use snapshot-bounded, count-checked response batches and bounded profile queries so exports never silently accept capped data.
 - All spreadsheet exports use the shared formula-neutralizing CSV serializer so alternate export entry points retain the same protection.
+- Keep the CSV serializer in the browser-safe cell helper and re-export it from reporting so tracking exports do not load chart/PDF dependencies.
+- Faculty roster authorization uses protected academic domains, not editable school names; detail reads re-check domains even for existing watchlist entries.
+- Stamp promo creators in a database trigger and keep attribution immutable so direct administrative writes cannot bypass self-redemption protection.
+- Guard Boost activation on both survey inserts and updates with an active matching paid Boost; trusted payment settlement remains server-only.
 - Partner payouts use a service-only locked database transaction and immutable milestone ledger; expected progress prevents duplicate confirmations and paid targets cannot be edited.
 - Conversion payment and enquiry events originate from database transitions; public interaction tracking cannot report payments or identify callers, and aggregate reporting stays owner-gated.
 - Credit bundles declare fixed-GHS or converted-USD prices in the shared catalog; checkout computes amounts server-side so display changes cannot control billing.
