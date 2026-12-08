@@ -215,6 +215,13 @@ function Landing() {
               </>
             )}
           </div>
+          <Button asChild variant="link" className="mt-5 h-auto max-w-full whitespace-normal px-0 text-sm">
+            <Link to="/blog/student-survey-questions-guide">
+              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Student survey questions: 80+ examples</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
+          </Button>
         </section>
 
         {/* How it works — three simple steps */}
