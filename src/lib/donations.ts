@@ -49,3 +49,13 @@ export function donationOutcome(providerStatus: string): "success" | "failed" | 
   if (providerStatus === "failed" || providerStatus === "reversed") return "failed";
   return "pending";
 }
+
+/**
+ * A receipt is emailed only to the signed-in donor's own account address.
+ * Anyone else sees the receipt on screen, so a donation can never be used to
+ * send a message to an address the donor merely typed.
+ */
+export function receiptEmailAllowed(accountEmail: string | null | undefined, donorEmail: string): boolean {
+  const account = (accountEmail ?? "").trim().toLowerCase();
+  return account !== "" && account === donorEmail.trim().toLowerCase();
+}

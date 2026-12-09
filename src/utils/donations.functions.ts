@@ -1,5 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { donationOutcome, isValidDonationAmount, safeDonorName, type DonationFrequency } from "@/lib/donations";
+import {
+  donationOutcome,
+  isValidDonationAmount,
+  receiptEmailAllowed,
+  safeDonorName,
+  type DonationFrequency,
+} from "@/lib/donations";
 import { safeOrigin } from "@/lib/safe-origin";
 
 type StartInput = {
@@ -28,8 +34,15 @@ export const startDonation = createServerFn({ method: "POST" })
     // Unguessable reference: it is the only handle for confirming this donation.
     const reference = `don_${Date.now()}_${crypto.randomUUID().replace(/-/g, "")}`;
 
+    // Link the donation to an account only when the signed-in donor is giving
+    // with their own address; that link is what later allows an emailed receipt.
+    const { getOptionalCaller } = await import("@/lib/optional-caller.server");
+    const caller = await getOptionalCaller();
+    const emailReceipt = receiptEmailAllowed(caller?.email, data.donorEmail);
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: insertErr } = await supabaseAdmin.from("donations").insert({
+      user_id: emailReceipt && caller ? caller.userId : null,
       donor_name: data.donorName,
       donor_email: data.donorEmail,
       amount_ghs_pesewas: amountPesewas,
@@ -57,7 +70,8 @@ export const startDonation = createServerFn({ method: "POST" })
   });
 
 /**
- * Verify a donation after redirect, mark it paid and email the tax receipt.
+ * Verify a donation after redirect, mark it paid and issue the tax receipt
+ * (emailed only to a signed-in donor's own address, otherwise shown on screen).
  * Idempotent — safe to call repeatedly with the same reference.
  */
 export const completeDonation = createServerFn({ method: "POST" })
@@ -111,7 +125,17 @@ export const completeDonation = createServerFn({ method: "POST" })
       maximumFractionDigits: 2,
     })}`;
 
-    if (!paid.receipt_sent_at) {
+    const receiptDate = new Date(paid.paid_at ?? paid.created_at).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+
+    // Email only donations linked to the donor's own account at checkout.
+    // Everyone else gets the receipt on screen.
+    const receiptEmailed = Boolean(paid.user_id);
+
+    if (receiptEmailed && !paid.receipt_sent_at) {
       try {
         const { enqueueTemplateEmail } = await import("@/lib/email/enqueue.server");
         await enqueueTemplateEmail({
@@ -123,11 +147,7 @@ export const completeDonation = createServerFn({ method: "POST" })
             amount: amountLabel,
             frequency: paid.frequency === "monthly" ? "Monthly pledge" : "One-time gift",
             receiptNumber: paid.receipt_number ?? "",
-            date: new Date(paid.paid_at ?? paid.created_at).toLocaleDateString("en-GB", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            }),
+            date: receiptDate,
             reference: paid.paystack_reference,
           },
         });
@@ -145,5 +165,8 @@ export const completeDonation = createServerFn({ method: "POST" })
       amountLabel,
       frequency: paid.frequency as DonationFrequency,
       receiptNumber: paid.receipt_number ?? "",
+      receiptDate,
+      reference: paid.paystack_reference,
+      receiptEmailed,
     };
   });

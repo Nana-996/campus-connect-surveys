@@ -17,10 +17,10 @@ export const Route = createFileRoute("/donate/thank-you")({
       { title: "Thank you for your gift — CampusVerify" },
       {
         name: "description",
-        content: "Your donation to CampusVerify is confirmed and your tax receipt is on its way by email.",
+        content: "Your donation to CampusVerify is confirmed and your tax receipt is ready.",
       },
       { property: "og:title", content: "Thank you for your gift — CampusVerify" },
-      { property: "og:description", content: "Your donation keeps trustworthy research accessible. Receipt emailed." },
+      { property: "og:description", content: "Your donation keeps trustworthy research accessible. Receipt issued." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -80,9 +80,18 @@ function ThankYouPage() {
             <p className="font-serif text-2xl">{result.receiptNumber || "Issuing…"}</p>
             <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
               <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              We've emailed your tax receipt to the address you gave. Keep it for your records — it can take a couple of
-              minutes to arrive.
+              {result.receiptEmailed
+                ? "We've emailed your tax receipt to your CampusVerify account address. Keep it for your records — it can take a couple of minutes to arrive."
+                : "This is your tax receipt. Save or screenshot this page for your records — receipts are emailed only to donors who are logged in and give with their account email."}
             </p>
+            <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              <dt>Amount</dt>
+              <dd className="text-foreground">{result.amountLabel}</dd>
+              <dt>Date</dt>
+              <dd className="text-foreground">{result.receiptDate}</dd>
+              <dt>Reference</dt>
+              <dd className="break-all text-foreground">{result.reference}</dd>
+            </dl>
           </div>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">

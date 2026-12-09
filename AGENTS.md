@@ -27,4 +27,5 @@
 - `.env` stays committed (it holds only the public backend URL and publishable key); untracking it makes published builds crash with missing backend settings.
 - Public (signed-out) server functions never read account records; lead alerts go only to the configured owner address so anonymous requests cannot trigger staff lookups.
 - Donations close as failed only on the provider's final failure and only from pending, because the reference is the sole handle and callers are anonymous; donor names pass `safeDonorName` before storage and receipts.
+- Donation receipts are emailed only when the donation was linked at checkout to the signed-in donor's own account address; all other donors get the receipt on screen, so typed addresses never receive mail.
 - School administrators cannot grant survey tracking to their own account; the grant gate requires a different recipient.

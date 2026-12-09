@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { donationOutcome, safeDonorName } from "./donations";
+import { donationOutcome, receiptEmailAllowed, safeDonorName } from "./donations";
 
 describe("safeDonorName", () => {
   it("keeps ordinary names", () => {
@@ -30,5 +30,17 @@ describe("donationOutcome", () => {
     for (const s of ["abandoned", "pending", "ongoing", "processing", "queued", ""]) {
       expect(donationOutcome(s)).toBe("pending");
     }
+  });
+});
+
+describe("receiptEmailAllowed", () => {
+  it("emails a signed-in donor giving with their own address", () => {
+    expect(receiptEmailAllowed("ama@ug.edu.gh", " Ama@UG.edu.gh ")).toBe(true);
+  });
+
+  it("never emails an address the donor merely typed", () => {
+    expect(receiptEmailAllowed(null, "victim@example.com")).toBe(false);
+    expect(receiptEmailAllowed("", "victim@example.com")).toBe(false);
+    expect(receiptEmailAllowed("ama@ug.edu.gh", "victim@example.com")).toBe(false);
   });
 });

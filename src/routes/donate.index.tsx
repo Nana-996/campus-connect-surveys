@@ -25,7 +25,7 @@ export const Route = createFileRoute("/donate/")({
       {
         name: "description",
         content:
-          "Pledge GHS 5, 25, 50, 250 or any amount you wish — once or monthly — to keep trustworthy research accessible on CampusVerify. Every gift gets an emailed tax receipt.",
+          "Pledge GHS 5, 25, 50, 250 or any amount you wish — once or monthly — to keep trustworthy research accessible on CampusVerify. Every gift gets a tax receipt.",
       },
       { property: "og:title", content: "Donate — Keep campus research free | CampusVerify" },
       {
@@ -116,7 +116,7 @@ function DonatePage() {
           </ul>
 
           <p className="mt-8 flex items-center gap-2 text-xs text-muted-foreground">
-            <Landmark className="h-3.5 w-3.5" /> Charged securely in Ghana Cedis. A tax receipt lands in your inbox
+            <Landmark className="h-3.5 w-3.5" /> Charged securely in Ghana Cedis. You get a tax receipt
             straight after payment.
           </p>
         </div>
@@ -202,7 +202,7 @@ function DonatePage() {
           </div>
           {frequency === "monthly" && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Charged every month until you cancel. You can stop any time by replying to your receipt.
+              Charged every month until you cancel. You can stop any time by emailing founder@campus-verify.live.
             </p>
           )}
 
@@ -215,7 +215,7 @@ function DonatePage() {
             </div>
             <div>
               <Label htmlFor="donor-email" className="text-xs uppercase tracking-wider text-muted-foreground">
-                Email for the receipt
+                Email
               </Label>
               <Input
                 id="donor-email"
@@ -226,6 +226,11 @@ function DonatePage() {
                 placeholder="you@example.com"
                 className="mt-1"
               />
+              <p className="mt-1 text-xs text-muted-foreground">
+                {user?.email && email.trim().toLowerCase() === user.email.toLowerCase()
+                  ? "Your tax receipt will be emailed to this address."
+                  : "Your tax receipt appears on screen after payment. Log in and give with your account email to have it emailed too."}
+              </p>
             </div>
             <div>
               <Label htmlFor="donor-message" className="text-xs uppercase tracking-wider text-muted-foreground">
@@ -252,7 +257,7 @@ function DonatePage() {
             )}
           </Button>
           <p className="mt-3 text-center text-[11px] text-muted-foreground">
-            Secure payment. Receipt emailed instantly.
+            Secure payment. Receipt issued instantly.
           </p>
         </form>
       </div>
