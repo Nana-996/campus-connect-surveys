@@ -24,3 +24,28 @@ export function formatGhs(amount: number): string {
 export function isValidDonationAmount(amount: number): boolean {
   return Number.isFinite(amount) && amount >= MIN_DONATION_GHS && amount <= MAX_DONATION_GHS;
 }
+
+/**
+ * Donor names are typed by whoever starts a donation and appear in the receipt
+ * email, so keep only name characters: no links, digits or symbols.
+ */
+export function safeDonorName(name: string | null | undefined): string {
+  return (name ?? "")
+    .normalize("NFKC")
+    .replace(/[^\p{L}\p{M}' -]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60)
+    .trim();
+}
+
+/**
+ * Only the payment provider's final answer may close a donation. Anything that
+ * is not a final failure stays open, so a stranger who knows the reference
+ * cannot mark someone else's unfinished donation as failed.
+ */
+export function donationOutcome(providerStatus: string): "success" | "failed" | "pending" {
+  if (providerStatus === "success") return "success";
+  if (providerStatus === "failed" || providerStatus === "reversed") return "failed";
+  return "pending";
+}

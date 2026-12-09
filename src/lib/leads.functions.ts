@@ -62,26 +62,12 @@ export const submitLead = createServerFn({ method: "POST" })
       throw new Error("Could not send your request. Please try again.");
     }
 
-    // Notify the app owner and admins; failures never block the submission.
+    // Notify only the configured owner address. A public form must never look up
+    // staff accounts, so no account records are read here.
     try {
       const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-      const recipients = new Set<string>();
-      const ownerEmail = getAppOwnerEmail();
-      if (ownerEmail) recipients.add(ownerEmail);
-
-      const { data: roles } = await supabaseAdmin
-        .from("user_roles")
-        .select("user_id")
-        .eq("role", "admin")
-        .limit(5);
-
-      for (const r of roles ?? []) {
-        const { data: u } = await supabaseAdmin.auth.admin.getUserById(r.user_id);
-        const to = u?.user?.email;
-        if (to) recipients.add(to);
-      }
-
-      for (const to of recipients) {
+      const to = getAppOwnerEmail();
+      if (to) {
         await sendTemplateEmail("new-lead", to, {
           replyTo: data.email,
           templateData: {

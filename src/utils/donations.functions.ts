@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { isValidDonationAmount, type DonationFrequency } from "@/lib/donations";
+import { donationOutcome, isValidDonationAmount, safeDonorName, type DonationFrequency } from "@/lib/donations";
 import { safeOrigin } from "@/lib/safe-origin";
 
 type StartInput = {
@@ -18,14 +18,15 @@ export const startDonation = createServerFn({ method: "POST" })
     if (data.frequency !== "one_time" && data.frequency !== "monthly") throw new Error("Invalid frequency");
     const email = (data.donorEmail || "").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 255) throw new Error("Enter a valid email address");
-    const name = (data.donorName || "").trim().slice(0, 100);
+    const name = safeDonorName(data.donorName);
     const message = (data.message || "").trim().slice(0, 500);
     if (!/^https?:\/\//.test(data.originUrl || "")) throw new Error("Invalid origin");
     return { ...data, donorEmail: email, donorName: name, message, amountGhs: Number(data.amountGhs) };
   })
   .handler(async ({ data }) => {
     const amountPesewas = Math.round(data.amountGhs * 100);
-    const reference = `don_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    // Unguessable reference: it is the only handle for confirming this donation.
+    const reference = `don_${Date.now()}_${crypto.randomUUID().replace(/-/g, "")}`;
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: insertErr } = await supabaseAdmin.from("donations").insert({
@@ -78,11 +79,17 @@ export const completeDonation = createServerFn({ method: "POST" })
     if (donation.status !== "success") {
       const { verifyTransaction } = await import("@/lib/paystack.server");
       const verified = await verifyTransaction(data.reference);
-      if (verified.status !== "success") {
-        await supabaseAdmin
-          .from("donations")
-          .update({ status: "failed", raw: verified as unknown as never })
-          .eq("paystack_reference", data.reference);
+      const outcome = donationOutcome(verified.status);
+      if (outcome !== "success") {
+        // Record a failure only when the provider says it is final, and never
+        // overwrite a donation that has already moved on from pending.
+        if (outcome === "failed") {
+          await supabaseAdmin
+            .from("donations")
+            .update({ status: "failed", raw: verified as unknown as never })
+            .eq("paystack_reference", data.reference)
+            .eq("status", "pending");
+        }
         return { status: "failed" as const };
       }
       const { error: markErr } = await supabaseAdmin.rpc("mark_donation_paid", {
@@ -112,7 +119,7 @@ export const completeDonation = createServerFn({ method: "POST" })
           recipientEmail: paid.donor_email,
           idempotencyKey: `donation-receipt-${paid.paystack_reference}`,
           templateData: {
-            donorName: paid.donor_name || undefined,
+            donorName: safeDonorName(paid.donor_name) || undefined,
             amount: amountLabel,
             frequency: paid.frequency === "monthly" ? "Monthly pledge" : "One-time gift",
             receiptNumber: paid.receipt_number ?? "",

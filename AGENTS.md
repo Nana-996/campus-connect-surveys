@@ -25,3 +25,6 @@
 - CI installs with `bun install --frozen-lockfile` because bun.lock is the lockfile kept in sync with dependency changes; package-lock.json may lag.
 - Signup school hints are validated and loaded through a fail-soft helper so malformed links or optional partnership lookup failures cannot block registration; verified email domains remain authoritative.
 - `.env` stays committed (it holds only the public backend URL and publishable key); untracking it makes published builds crash with missing backend settings.
+- Public (signed-out) server functions never read account records; lead alerts go only to the configured owner address so anonymous requests cannot trigger staff lookups.
+- Donations close as failed only on the provider's final failure and only from pending, because the reference is the sole handle and callers are anonymous; donor names pass `safeDonorName` before storage and receipts.
+- School administrators cannot grant survey tracking to their own account; the grant gate requires a different recipient.
