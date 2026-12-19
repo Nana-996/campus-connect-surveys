@@ -1,5 +1,11 @@
 # Roadmap
 
+## CampusVerify explainer video — 2026-12-19
+- [x] Confirm topic, bold/playful style, and captions-only delivery.
+- [x] Prepare an overview and first-survey storyboard using the official logo and current creation flow.
+- [ ] Render and review the MP4 — waits on storyboard and credit-spending approval.
+- [ ] Add YouTube playback to the app — waits on the uploaded video's YouTube link.
+
 ## Selected security fixes — 2026-12-08
 - [x] Restrict faculty access by verified domain and role lookups by caller.
 - [x] Protect manager and owner CSV downloads from formulas.
